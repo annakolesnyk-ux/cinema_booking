@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinema Booking — інтерактивний прототип</title>
+<style>
+:root{--navy:#17243a;--purple:#6d5ce8;--bg:#f4f6fa;--muted:#667085;--line:#d9deea;--green:#168a68}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px Arial,sans-serif;color:var(--navy)}
+header{background:var(--navy);color:white;padding:22px max(5vw,20px);display:flex;justify-content:space-between;align-items:center}
+main{max-width:1050px;margin:35px auto;padding:0 20px}.step{color:var(--purple);font-weight:bold;font-size:13px;letter-spacing:1px}
+h1{font-size:32px;margin:12px 0 25px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 5px 18px #17243a0a}
+button{border:0;border-radius:12px;background:var(--purple);color:white;padding:13px 20px;font-weight:bold;cursor:pointer}
+button.secondary{background:white;color:var(--navy);border:1px solid var(--line)}button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap}.movie{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.poster{width:78px;height:88px;border-radius:12px;background:#eae7ff;display:grid;place-items:center;color:var(--purple);font-size:28px}
+.muted{color:var(--muted)}.choice{padding:14px 24px;border:1px solid var(--line);background:white;color:var(--navy)}.choice.active{border:2px solid var(--purple);color:var(--purple)}
+.seats{display:grid;grid-template-columns:repeat(8,48px);gap:10px;justify-content:center;margin:28px 0}.seat{padding:12px 0;border-radius:9px;background:#ddf2ea;color:var(--navy);border:1px solid var(--green)}.seat.taken{background:#c7cdd8;border-color:#b8bfcc;color:#667085}.seat.selected{background:var(--purple);color:white;border-color:var(--purple)}
+input{display:block;width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;margin:8px 0 18px;font-size:16px}
+.summary{line-height:1.9}.actions{display:flex;justify-content:space-between;margin-top:24px}
+.success{text-align:center;padding:55px 20px}.check{font-size:70px;color:var(--green)}
+@media(max-width:600px){h1{font-size:25px}.seats{grid-template-columns:repeat(8,34px);gap:5px}.seat{font-size:12px;padding:10px 0}.movie{align-items:flex-start}}
+</style></head><body>
+<header><strong>CINEMA BOOKING</strong><span id="progress">КРОК 1 ІЗ 5</span></header>
+<main id="app"></main>
+<script>
+const app=document.getElementById('app');let step=1,film='Дюна: Частина друга',date='25 грудня',time='18:30',seats=[],name='',email='';
+const taken=['A3','A4','B7','C1','D5','D6'];
+function shell(title,content){app.innerHTML=`<div class="step">КРОК ${step} ІЗ 5</div><h1>${title}</h1>${content}`}
+function next(){step++;render()}
+function render(){
+document.getElementById('progress').textContent=`КРОК ${step} ІЗ 5`;
+if(step===1){shell('Оберіть фільм',['Дюна: Частина друга','Вартові галактики','Початок'].map((m,i)=>`<div class="card movie"><div class="row"><div class="poster">▶</div><div><h3>${m}</h3><span class="muted">${['Фантастика • 166 хв','Пригоди • 150 хв','Фантастика • 148 хв'][i]}</span></div></div><button onclick="film='${m}';next()">Обрати</button></div>`).join(''))}
+if(step===2){shell('Оберіть дату та сеанс',`<div class="card"><h3>Дата</h3><div class="row">${['25 грудня','26 грудня','27 грудня'].map(d=>`<button class="choice ${date===d?'active':''}" onclick="date='${d}';render()">${d}</button>`).join('')}</div><h3 style="margin-top:30px">Сеанс</h3><div class="row">${['15:30','18:30','20:45'].map(t=>`<button class="choice ${time===t?'active':''}" onclick="time='${t}';render()">${t}</button>`).join('')}</div></div><div class="actions"><button class="secondary" onclick="step=1;render()">Назад</button><button onclick="next()">До вибору місць</button></div>`)}
+if(step===3){let grid='';for(let r=0;r<5;r++)for(let c=1;c<=8;c++){let id=String.fromCharCode(65+r)+c,cls=taken.includes(id)?'taken':seats.includes(id)?'selected':'';grid+=`<button class="seat ${cls}" ${taken.includes(id)?'disabled':''} onclick="toggleSeat('${id}')">${id}</button>`}
+shell('Оберіть місця',`<div class="card"><div style="text-align:center;background:#e1e5ed;padding:12px;border-radius:10px;margin:0 auto;max-width:500px">ЕКРАН</div><div class="seats">${grid}</div><p class="muted">Зелений — вільне; сірий — зайняте; фіолетовий — обране.</p><strong>Обрано: ${seats.length?seats.join(', '):'немає'} • ${seats.length*120} грн</strong></div><div class="actions"><button class="secondary" onclick="step=2;render()">Назад</button><button ${seats.length===0?'disabled':''} onclick="next()">Продовжити</button></div>`)}
+if(step===4){shell('Підтвердіть бронювання',`<div class="card"><label>Ім’я<input id="nm" value="${name}" placeholder="Ваше ім’я"></label><label>Електронна пошта<input id="em" type="email" value="${email}" placeholder="name@example.com"></label><div class="summary"><b>Ваше замовлення</b><br>${film}<br>${date} • ${time}<br>Місця: ${seats.join(', ')}<br><b>Разом: ${seats.length*120} грн</b></div></div><div class="actions"><button class="secondary" onclick="step=3;render()">Назад</button><button onclick="confirmBooking()">Підтвердити бронювання</button></div>`)}
+if(step===5){shell('Бронювання успішне!',`<div class="card success"><div class="check">✓</div><h2>Місця заброньовано</h2><p class="muted">Демо-прототип: підтвердження показано локально, реальна оплата та надсилання листа не виконуються.</p><p>${film} • ${date}, ${time}<br>Місця: ${seats.join(', ')} • ${seats.length*120} грн</p><button onclick="step=1;seats=[];render()">Повернутися до фільмів</button></div>`)}
+}
+function toggleSeat(id){if(seats.includes(id))seats=seats.filter(x=>x!==id);else if(seats.length<6)seats.push(id);render()}
+function confirmBooking(){name=document.getElementById('nm').value.trim();email=document.getElementById('em').value.trim();if(!name||!email||!email.includes('@')){alert('Вкажіть ім’я та коректну електронну пошту.');return}next()}
+render();
+</script></body></html>
